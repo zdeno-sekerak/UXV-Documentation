@@ -9,17 +9,21 @@ IPv6 connections are also supported, but are less commonly used.
 Doodle Labs radios run [Mesh Rider OS](https://doodlelabs.com/technology), an [OpenWrt](https://en.wikipedia.org/wiki/OpenWrt)-based firmware developed by Doodle Labs.
 
 {% hint style="info" %}
-This guide assumes that the radio is powered and physically connected to the computer/controller via Ethernet.
+This guide assumes that the radio is powered and physically connected to the computer/controller via Ethernet. Make sure to connect an antenna/approved RF load before powering on the radio to avoid destrying it.
 {% endhint %}
 
 For more in-depth information, visit the Doodle Labs [Knowledge Base](https://kb.doodlelabs.com/).
 
+{% hint style="info" %}
+This guide has been made using Doodle Labs RM-2250-2J-XM using the Long-Term Stable release firmware from May 2023. The radio is connected through an evaluation board and an RJ-45 ethernet cable connected to the ETH0 pins.
+{% endhint %}
+
 ## Radio IP Address
 
-The default [IPv4 address](https://en.wikipedia.org/wiki/IP_address) of a Doodle Labs radio is `10.223.1.1/16`, with a subnet mask of `255.255.0.0` , based on the [CIDR](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) standard.
+The default [IPv4 address](https://en.wikipedia.org/wiki/IP_address) of a Doodle Labs radio is `10.223.x.y/16`, with a subnet mask of `255.255.0.0` , based on the [CIDR](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) standard.
 
 {% hint style="info" %}
-Older Doodle Labs radios also have a fallback IP address of `192.168.153.1`, which can be used to access the radio and modify its configuration.
+Doodle Labs radios also have a fallback IP address of `192.168.153.1/24`, which can be used to access the radio and modify its configuration.
 {% endhint %}
 
 To connect to the radio, you must first determine its IP address.
@@ -28,7 +32,7 @@ For radios using the default configuration, the IP address can be determined usi
 
 * **Device label (newer models):** Read the IP address printed on the standalone radio's label.
 * **MAC address calculation:** Derive the `10.223.x.y` address from the radio's MAC address, where `x` and `y` are the last two hexadecimal octets converted to decimal.
-* **Fallback IP (older models):** Connect to the radio using `192.168.153.1` and check its assigned IP address in the radio settings.
+* **Fallback IP:** Connect to the radio using `192.168.153.1/24` and check its assigned IP address in the radio settings. The fallback IP address is shared for all of the radios and should only be udes with one radio reachable.
 
 If the radio is not using the default configuration, try using `nmap` on Linux or `netsh interface ipv4 show neighbors` on Windows. These methods require the radio to be on the same subnet as the computer.
 
@@ -38,8 +42,10 @@ If you cannot determine the IP address, contact UXV Technologies for support wit
 
 ## Computer Setup
 
+Set the IP address of the computer to a unused IP adress on the same 255.255.0.0 subnet as the radio.
+
 {% hint style="warning" %}
-The required network configuration depends on the application. This guide covers only radios using the default IP address `10.223.1.1/16`.
+The required network configuration depends on the application. This guide covers only radios using the default IP address `10.223.x.y/16`.
 {% endhint %}
 
 ### Windows
@@ -50,7 +56,7 @@ This procedure has been verified on Windows 11. Older Windows versions may requi
 
 1. Open the Windows network adapter settings and select **Internet Protocol Version 4 (TCP/IPv4)** in the adapter properties.
 2. Select **Use the following IP address**.
-3. Set the IP address and subnet mask according to the radio's network configuration.
+3. Set the IP address and subnet mask of the computer so that it has a different, unused address on the same 255.255.0.0 subnet as the radio.&#x20;
 
 The following example shows the network settings for a radio using the default configuration:
 
@@ -60,7 +66,7 @@ The following example shows the network settings for a radio using the default c
 
 Configure the computer's IP address to be on the same subnet as the radio. The default subnet mask is `255.255.0.0`.
 
-For a radio using the default IP address `10.223.1.1/16`, assign the computer a different IP address within the same subnet.
+For a radio using the default IP address `10.223.x.y/16`, assign the computer a different IP address within the same subnet.
 
 Use the following command to assign an IP address to the network interface:
 
@@ -90,7 +96,7 @@ The radio may take up to two minutes to boot after power is connected.
 
 Enter the radio's IP address in a web browser to access its web-based graphical user interface (GUI). The GUI allows you to configure the radio.
 
-Depending on the browser, you may see a security warning when connecting. It is safe to proceed to the radio's interface.
+Depending on the browser, you may see a security warning when connecting. Make sure you are connected to the radio before proceeding to access the web GUI.
 
 <figure><img src="../../.gitbook/assets/unknown (10).png" alt=""><figcaption></figcaption></figure>
 
@@ -107,25 +113,33 @@ If the radios are connected together, you can acces the settings (web GUI/ssh) o
 
 ## SSH Connection
 
+SSH connections are particularly useful for:
+
+* Automated fleet configuration.
+* Reliability over degraded RF links.
+* Advanced diagnostics.
+
 To establish an SSH connection to the radio, use the following command:
 
 ```
 ssh root@10.223.x.y
 ```
 
-Some older radios use legacy RSA host keys, which may result in a `no matching host key type found` error. If this occurs, use the following command to connect:
+Once connected, login using the username and password in the same way as for the web GUI.&#x20;
+
+{% hint style="info" %}
+Please note that the June 2025 Web GUI used the user account, while SSH used rot.
+{% endhint %}
+
+Once logged it, use OpenWrt commands to modify the radio configuration.
+
+{% hint style="danger" %}
+Some older radios use legacy RSA host keys, which may result in a `no matching host key type found` error. You can use a temporary workaround, which will weaken SSH security. Please consider updating the radios to the newest firmware.
+{% endhint %}
 
 ```
 ssh -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedKeyTypes=+ssh-rsa root@<IP_ADDR>
 ```
-
-Once connected, use OpenWrt commands to modify the radio configuration.
-
-SSH connections are particularly useful for:
-
-* Automated fleet configuration.
-* Reliability over degraded RF links.
-* Advanced diagnostics.
 
 ## RF Performance
 
