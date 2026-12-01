@@ -12,7 +12,7 @@ Doodle Labs radios run [Mesh Rider OS](https://doodlelabs.com/technology), an [O
 This guide assumes that the radio is powered and physically connected to the computer/controller via Ethernet. Make sure to connect an antenna/approved RF load before powering on the radio to avoid destrying it.
 {% endhint %}
 
-For more in-depth information, visit the Doodle Labs [Knowledge Base](https://kb.doodlelabs.com/).
+For more in-depth information, visit the Doodle Labs [Knowledge Base](https://kb.doodlelabs.com/). To request access to locked pages, contact [SEs@doodlelabs.com](mailto:SEs@doodlelabs.com).
 
 {% hint style="info" %}
 This guide has been made using Doodle Labs RM-2250-2J-XM using the Long-Term Stable release firmware from May 2023. The radio is connected through an evaluation board and an RJ-45 ethernet cable connected to the ETH0 pins.
@@ -134,7 +134,7 @@ Please note that the June 2025 Web GUI used the user account, while SSH used rot
 Once logged it, use OpenWrt commands to modify the radio configuration.
 
 {% hint style="danger" %}
-Some older radios use legacy RSA host keys, which may result in a `no matching host key type found` error. You can use a temporary workaround, which will weaken SSH security. Please consider updating the radios to the newest firmware.
+Some older radios use legacy RSA host keys, which are no longer considered secure. This results in a `no matching host key type found` error. You can use a temporary workaround, which will weaken SSH security. Please consider updating the radios to the newest firmware.
 {% endhint %}
 
 ```
